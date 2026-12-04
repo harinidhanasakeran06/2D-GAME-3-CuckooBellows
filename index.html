@@ -3,35 +3,102 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <meta name="theme-color" content="#17100d">
     <title>G0585 - Cuckoo Bellows</title>
-
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-    <div id="mainMenu">
-        <h1>CUCKOO BELLOWS</h1>
-        <p>Master the clockmaker's workshop!</p>
-        <button id="startBtn">START GAME</button>
+    <div id="mainMenu" class="overlay">
+        <div class="menu-card">
+            <div class="clock-icon">🕰️</div>
+            <h1>CUCKOO BELLOWS</h1>
+            <p>Master the ancient clockmaker's workshop.</p>
+            <button id="startBtn">START GAME</button>
+            <div class="menu-info">
+                <span>4 Rooms</span>
+                <span>Forge Challenge</span>
+                <span>Arcade Adventure</span>
+            </div>
+        </div>
     </div>
 
-    <div class="hud">
-        <span>Score: <span id="score">0</span></span>
-        <span>Time: <span id="time">120</span></span>
-        <span>Level: <span id="level">1</span></span>
-        <span>Pressure: <span id="pressure">0</span></span>
+    <header class="top-header">
+        <h2>⚙ CUCKOO BELLOWS</h2>
+        <span class="game-subtitle">The Clockmaker's Challenge</span>
+    </header>
+
+    <section class="hud">
+        <div class="hud-card">
+            <small>SCORE</small>
+            <strong id="score">0</strong>
+        </div>
+        <div class="hud-card">
+            <small>TIME</small>
+            <strong id="time">120</strong>
+        </div>
+        <div class="hud-card">
+            <small>LEVEL</small>
+            <strong id="level">1</strong>
+        </div>
+        <div class="hud-card">
+            <small>PRESSURE</small>
+            <strong id="pressure">0%</strong>
+        </div>
+        <div class="hud-card">
+            <small>TEMPERATURE</small>
+            <strong id="temperature">30°C</strong>
+        </div>
+    </section>
+
+    <main class="game-container">
+
+        <div class="room-heading">
+            <span id="roomName">Clockmaker Attic</span>
+            <span id="frictionMode">HIGH FRICTION</span>
+        </div>
+
+        <canvas id="gameCanvas" width="900" height="500"></canvas>
+
+        <div class="progress-section">
+            <label>Bellows Pressure</label>
+            <div class="progress-bar">
+                <div id="pressureBar"></div>
+            </div>
+
+            <label>Forge Temperature</label>
+            <div class="progress-bar">
+                <div id="temperatureBar"></div>
+            </div>
+        </div>
+
+        <div class="game-buttons">
+            <button id="pauseBtn">PAUSE</button>
+            <button id="restartBtn">RESTART</button>
+            <button id="soundBtn">SOUND: ON</button>
+        </div>
+
+        <section class="instructions">
+            <h3>GAME CONTROLS</h3>
+            <div class="control-grid">
+                <span>← → / A D : Move</span>
+                <span>↑ ↓ / W S : Move vertically</span>
+                <span>SPACE : Compress bellows</span>
+                <span>F : Switch friction</span>
+                <span>P : Pause / Resume</span>
+            </div>
+        </section>
+    </main>
+
+    <div id="messageOverlay" class="overlay hidden">
+        <div class="menu-card">
+            <h1 id="messageTitle">GAME OVER</h1>
+            <p id="messageText">Your workshop journey has ended.</p>
+            <p>Final Score: <strong id="finalScore">0</strong></p>
+            <button id="continueBtn">PLAY AGAIN</button>
+        </div>
     </div>
-
-    <canvas id="gameCanvas"></canvas>
-
-    <p class="instructions">
-        Move: Arrow Keys / WASD |
-        Compress Bellows: SPACE
-    </p>
 
     <script type="module" src="js/main.js"></script>
-
 </body>
 </html>
