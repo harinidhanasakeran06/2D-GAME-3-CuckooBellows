@@ -1,58 +1,37 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#17131d">
-  <title>G0585: Cuckoo Bellows</title>
-  <link rel="stylesheet" href="css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>G0585 - Cuckoo Bellows</title>
+
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-  <main class="game-shell">
-    <header class="topbar">
-      <div>
-        <p class="eyebrow">CLOCKMAKER'S ATTIC • ARCADE</p>
-        <h1>G0585 <span>Cuckoo Bellows</span></h1>
-      </div>
-      <div class="level-pill" id="levelLabel">LEVEL 1 · APPRENTICE</div>
-    </header>
 
-    <section class="hud" aria-label="Game status">
-      <div class="meter-card">
-        <span class="meter-title">LEFT HEARTH</span>
-        <div class="meter-track"><div id="heat1" class="meter-fill"></div></div>
-        <strong id="heatText1">60%</strong>
-      </div>
-      <div class="meter-card">
-        <span class="meter-title">RIGHT HEARTH</span>
-        <div class="meter-track"><div id="heat2" class="meter-fill gold"></div></div>
-        <strong id="heatText2">60%</strong>
-      </div>
-      <div class="stat-card"><span>TIME</span><strong id="timeText">90</strong></div>
-      <div class="stat-card"><span>CHIMES</span><strong id="chimeText">0</strong></div>
-    </section>
+    <div id="mainMenu">
+        <h1>CUCKOO BELLOWS</h1>
+        <p>Master the clockmaker's workshop!</p>
+        <button id="startBtn">START GAME</button>
+    </div>
 
-    <section class="canvas-wrap">
-      <canvas id="gameCanvas" width="960" height="540" aria-label="Cuckoo Bellows game scene"></canvas>
-      <div id="overlay" class="overlay">
-        <div class="overlay-panel">
-          <p class="eyebrow">A CLOCKWORK ARCADE CHALLENGE</p>
-          <h2 id="overlayTitle">Wake the Hearths</h2>
-          <p id="overlayText">Pump the bellows in rhythm, keep both forge fires alive, and guide the cuckoo weights past the route.</p>
-          <button id="startBtn" class="primary-btn">START LEVEL 1</button>
-          <p class="hint">W / ↑ or click the bellows to pump • SPACE to switch room friction</p>
-        </div>
-      </div>
-    </section>
+    <div class="hud">
+        <span>Score: <span id="score">0</span></span>
+        <span>Time: <span id="time">120</span></span>
+        <span>Level: <span id="level">1</span></span>
+        <span>Pressure: <span id="pressure">0</span></span>
+    </div>
 
-    <footer class="controls">
-      <div><kbd>W</kbd> / <kbd>↑</kbd> / <kbd>CLICK</kbd><span>Compress bellows</span></div>
-      <div><kbd>SPACE</kbd><span>Switch friction</span></div>
-      <div><kbd>R</kbd><span>Restart level</span></div>
-      <div><kbd>ESC</kbd><span>Pause / resume</span></div>
-    </footer>
-    <p class="status-line" id="statusLine">Keep both hearth temperatures above the blue safety line.</p>
-  </main>
-  <script src="js/game.js"></script>
+    <canvas id="gameCanvas"></canvas>
+
+    <p class="instructions">
+        Move: Arrow Keys / WASD |
+        Compress Bellows: SPACE
+    </p>
+
+    <script type="module" src="js/main.js"></script>
+
 </body>
 </html>
