@@ -1,104 +1,105 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#17100d">
+    <meta name="theme-color" content="#21150f">
+
     <title>G0585 - Cuckoo Bellows</title>
-    <link rel="stylesheet" href="style.css">
+
+    <!-- Correct CSS file path -->
+    <link rel="stylesheet" href="./style.css">
+
+    <!-- Avoid missing favicon request -->
+    <link rel="icon" href="data:,">
 </head>
+
 <body>
 
-    <div id="mainMenu" class="overlay">
-        <div class="menu-card">
-            <div class="clock-icon">🕰️</div>
-            <h1>CUCKOO BELLOWS</h1>
-            <p>Master the ancient clockmaker's workshop.</p>
-            <button id="startBtn">START GAME</button>
-            <div class="menu-info">
-                <span>4 Rooms</span>
-                <span>Forge Challenge</span>
-                <span>Arcade Adventure</span>
-            </div>
-        </div>
-    </div>
-
-    <header class="top-header">
-        <h2>⚙ CUCKOO BELLOWS</h2>
-        <span class="game-subtitle">The Clockmaker's Challenge</span>
+    <header class="game-header">
+        <h1>CUCKOO BELLOWS</h1>
+        <p>Master the ancient clockmaker's workshop.</p>
     </header>
-
-    <section class="hud">
-        <div class="hud-card">
-            <small>SCORE</small>
-            <strong id="score">0</strong>
-        </div>
-        <div class="hud-card">
-            <small>TIME</small>
-            <strong id="time">120</strong>
-        </div>
-        <div class="hud-card">
-            <small>LEVEL</small>
-            <strong id="level">1</strong>
-        </div>
-        <div class="hud-card">
-            <small>PRESSURE</small>
-            <strong id="pressure">0%</strong>
-        </div>
-        <div class="hud-card">
-            <small>TEMPERATURE</small>
-            <strong id="temperature">30°C</strong>
-        </div>
-    </section>
 
     <main class="game-container">
 
-        <div class="room-heading">
-            <span id="roomName">Clockmaker Attic</span>
-            <span id="frictionMode">HIGH FRICTION</span>
-        </div>
+        <section id="menuOverlay" class="menu-overlay">
+            <h2>⚙ CUCKOO BELLOWS</h2>
+            <p>The Clockmaker's Challenge</p>
+            <button id="startBtn">START GAME</button>
+            <p>4 Rooms Forge Challenge Arcade Adventure</p>
+        </section>
 
-        <canvas id="gameCanvas" width="900" height="500"></canvas>
+        <section class="game-hud">
+            <div class="hud-card">
+                <span>SCORE</span>
+                <strong id="score">0</strong>
+            </div>
 
-        <div class="progress-section">
+            <div class="hud-card">
+                <span>TIME</span>
+                <strong id="timer">180</strong>
+            </div>
+
+            <div class="hud-card">
+                <span>LEVEL</span>
+                <strong id="level">1</strong>
+            </div>
+
+            <div class="hud-card">
+                <span>PRESSURE</span>
+                <strong id="pressure">0%</strong>
+            </div>
+
+            <div class="hud-card">
+                <span>TEMPERATURE</span>
+                <strong id="temperature">20°C</strong>
+            </div>
+        </section>
+
+        <section class="progress-section">
             <label>Bellows Pressure</label>
-            <div class="progress-bar">
-                <div id="pressureBar"></div>
+            <div class="progress-track">
+                <div id="pressureBar" class="progress-fill"></div>
             </div>
 
             <label>Forge Temperature</label>
-            <div class="progress-bar">
-                <div id="temperatureBar"></div>
-            </div>
-        </div>
-
-        <div class="game-buttons">
-            <button id="pauseBtn">PAUSE</button>
-            <button id="restartBtn">RESTART</button>
-            <button id="soundBtn">SOUND: ON</button>
-        </div>
-
-        <section class="instructions">
-            <h3>GAME CONTROLS</h3>
-            <div class="control-grid">
-                <span>← → / A D : Move</span>
-                <span>↑ ↓ / W S : Move vertically</span>
-                <span>SPACE : Compress bellows</span>
-                <span>F : Switch friction</span>
-                <span>P : Pause / Resume</span>
+            <div class="progress-track">
+                <div id="temperatureBar" class="progress-fill temperature-fill"></div>
             </div>
         </section>
+
+        <section class="game-board">
+            <canvas id="gameCanvas" width="900" height="500">
+                Your browser does not support HTML Canvas.
+            </canvas>
+        </section>
+
+        <section class="game-controls">
+            <button id="pauseBtn">PAUSE</button>
+            <button id="restartBtn">RESTART</button>
+            <button id="soundBtn">SOUND ON</button>
+        </section>
+
+        <section class="instructions">
+            <h3>HOW TO PLAY</h3>
+            <p>SPACE - Compress the bellows</p>
+            <p>ARROW KEYS - Move the player</p>
+            <p>F - Switch friction mode</p>
+            <p>Synchronize the cuckoo weights and activate both hearths!</p>
+        </section>
+
+        <section id="resultOverlay" class="result-overlay">
+            <h2 id="resultTitle">GAME OVER</h2>
+            <p id="resultMessage"></p>
+            <button id="continueBtn">PLAY AGAIN</button>
+        </section>
+
     </main>
 
-    <div id="messageOverlay" class="overlay hidden">
-        <div class="menu-card">
-            <h1 id="messageTitle">GAME OVER</h1>
-            <p id="messageText">Your workshop journey has ended.</p>
-            <p>Final Score: <strong id="finalScore">0</strong></p>
-            <button id="continueBtn">PLAY AGAIN</button>
-        </div>
-    </div>
+    <!-- Load JavaScript after the HTML -->
+    <script type="module" src="./js/main.js"></script>
 
-    <script type="module" src="js/main.js"></script>
 </body>
 </html>
