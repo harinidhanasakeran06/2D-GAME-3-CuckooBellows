@@ -19,8 +19,7 @@
 body {
     min-height: 100vh;
     padding: 25px;
-    background:
-        radial-gradient(circle at top, #493047, #17131d 65%);
+    background: radial-gradient(circle at top, #493047, #17131d 65%);
     color: var(--cream);
     font-family: 'DM Sans', sans-serif;
 }
@@ -29,8 +28,6 @@ body {
     max-width: 1120px;
     margin: auto;
 }
-
-/* HEADER */
 
 .topbar {
     display: flex;
@@ -72,10 +69,7 @@ h1 span {
     color: #f6d99e;
     font-family: 'DM Mono', monospace;
     font-size: 11px;
-    white-space: nowrap;
 }
-
-/* GAME INFORMATION */
 
 .hud {
     display: grid;
@@ -140,8 +134,6 @@ h1 span {
     margin-top: 8px;
 }
 
-/* GAME CANVAS */
-
 .canvas-wrap {
     position: relative;
     width: 100%;
@@ -158,8 +150,6 @@ h1 span {
     height: auto;
     aspect-ratio: 16 / 9;
 }
-
-/* START SCREEN */
 
 .overlay {
     position: absolute;
@@ -201,8 +191,6 @@ h1 span {
     margin-bottom: 20px;
 }
 
-/* BUTTON */
-
 .primary-btn {
     padding: 15px 30px;
     background: linear-gradient(135deg, #f6c45d, #d98245);
@@ -232,8 +220,6 @@ h1 span {
     font-family: 'DM Mono', monospace;
     font-size: 10px !important;
 }
-
-/* KEYBOARD CONTROLS */
 
 .controls {
     display: flex;
@@ -269,10 +255,7 @@ kbd {
     font-size: 11px;
 }
 
-/* RESPONSIVE DESIGN */
-
 @media (max-width: 700px) {
-
     body {
         padding: 12px;
     }
@@ -304,7 +287,6 @@ kbd {
 }
 
 @media (max-width: 400px) {
-
     .hud {
         gap: 7px;
     }
@@ -317,5 +299,4 @@ kbd {
     .stat-card strong {
         font-size: 22px;
     }
-
 }
