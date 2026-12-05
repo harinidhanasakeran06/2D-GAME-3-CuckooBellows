@@ -2,115 +2,117 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#17131d">
-  <title>G0585: Cuckoo Bellows</title>
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/game.js" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#17131d">
+
+    <title>G0585 - Cuckoo Bellows</title>
+
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./css/style.css?v=3">
+
+    <script src="./js/game.js?v=3" defer></script>
 </head>
 
 <body>
-  <main class="game-shell">
+
+<main class="game-shell">
 
     <header class="topbar">
-      <div>
-        <p class="eyebrow">CLOCKMAKER'S ATTIC • ARCADE</p>
-        <h1>G0585 <span>Cuckoo Bellows</span></h1>
-      </div>
-      <div class="level-pill" id="levelLabel">
-        LEVEL 1 · APPRENTICE
-      </div>
+        <div>
+            <p class="eyebrow">CLOCKMAKER'S ATTIC • ARCADE</p>
+            <h1>G0585 <span>Cuckoo Bellows</span></h1>
+            <p class="subtitle">Master the ancient clockmaker's workshop.</p>
+        </div>
+
+        <div class="level-pill" id="levelLabel">
+            LEVEL 1 · APPRENTICE
+        </div>
     </header>
 
     <section class="hud">
-      <div class="meter-card">
-        <span class="meter-title">LEFT HEARTH</span>
-        <div class="meter-track">
-          <div id="heat1" class="meter-fill"></div>
+
+        <div class="meter-card">
+            <span>LEFT HEARTH</span>
+            <div class="meter-track">
+                <div id="heat1" class="meter-fill"></div>
+            </div>
+            <strong id="heatText1">62%</strong>
         </div>
-        <strong id="heatText1">62%</strong>
-      </div>
 
-      <div class="meter-card">
-        <span class="meter-title">RIGHT HEARTH</span>
-        <div class="meter-track">
-          <div id="heat2" class="meter-fill gold"></div>
+        <div class="meter-card">
+            <span>RIGHT HEARTH</span>
+            <div class="meter-track">
+                <div id="heat2" class="meter-fill gold"></div>
+            </div>
+            <strong id="heatText2">62%</strong>
         </div>
-        <strong id="heatText2">62%</strong>
-      </div>
 
-      <div class="stat-card">
-        <span>TIME</span>
-        <strong id="timeText">90</strong>
-      </div>
+        <div class="stat-card">
+            <span>TIME</span>
+            <strong id="timeText">90</strong>
+        </div>
 
-      <div class="stat-card">
-        <span>CHIMES</span>
-        <strong id="chimeText">0</strong>
-      </div>
+        <div class="stat-card">
+            <span>CHIMES</span>
+            <strong id="chimeText">0</strong>
+        </div>
+
     </section>
 
     <section class="canvas-wrap">
 
-      <canvas
-        id="gameCanvas"
-        width="960"
-        height="540"
-        aria-label="Cuckoo Bellows game scene">
-      </canvas>
+        <canvas
+            id="gameCanvas"
+            width="960"
+            height="540">
+        </canvas>
 
-      <div id="overlay" class="overlay">
-        <div class="overlay-panel">
+        <div id="overlay" class="overlay">
 
-          <p class="eyebrow">A CLOCKWORK ARCADE CHALLENGE</p>
+            <div class="overlay-panel">
 
-          <h2 id="overlayTitle">Wake the Hearths</h2>
+                <p class="eyebrow">A CLOCKWORK ARCADE CHALLENGE</p>
 
-          <p id="overlayText">
-            Pump the bellows in rhythm, keep both forge fires alive,
-            and guide the cuckoo weights past the route.
-          </p>
+                <h2 id="overlayTitle">Wake the Hearths</h2>
 
-          <button id="startBtn" class="primary-btn">
-            START LEVEL 1
-          </button>
+                <p id="overlayText">
+                    Pump the bellows in rhythm, keep both forge fires alive,
+                    and guide the cuckoo weights past the route.
+                </p>
 
-          <p class="hint">
-            W / ↑ or click to pump • SPACE to switch friction
-          </p>
+                <button id="startBtn" class="primary-btn">
+                    START LEVEL 1
+                </button>
+
+                <p class="hint">
+                    W / UP ARROW or CLICK to pump.
+                    SPACE to switch friction.
+                </p>
+
+            </div>
 
         </div>
-      </div>
 
     </section>
 
     <footer class="controls">
-      <div>
-        <kbd>W</kbd> / <kbd>↑</kbd> / <kbd>CLICK</kbd>
-        <span>Compress bellows</span>
-      </div>
 
-      <div>
-        <kbd>SPACE</kbd>
-        <span>Switch friction</span>
-      </div>
+        <div><kbd>W / ↑</kbd><span>Compress bellows</span></div>
 
-      <div>
-        <kbd>R</kbd>
-        <span>Restart level</span>
-      </div>
+        <div><kbd>SPACE</kbd><span>Switch friction</span></div>
 
-      <div>
-        <kbd>ESC</kbd>
-        <span>Pause / resume</span>
-      </div>
+        <div><kbd>R</kbd><span>Restart level</span></div>
+
+        <div><kbd>ESC</kbd><span>Pause / Resume</span></div>
+
     </footer>
 
     <p class="status-line" id="statusLine">
-      Keep both hearth temperatures above the safety line.
+        Keep both hearth temperatures above the safety line.
     </p>
 
-  </main>
+</main>
+
 </body>
 </html>
