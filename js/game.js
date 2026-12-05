@@ -1,135 +1,842 @@
-import { Player } from "./player.js";
-import { Controls } from "./controls.js";
-import { Bellows } from "./bellows.js";
-import { Pendulum } from "./pendulum.js";
-import { Levels } from "./levels.js";
-import { Obstacles } from "./obstacles.js";
-import { Collision } from "./collision.js";
-import { Scoring } from "./scoring.js";
-import { Timer } from "./timer.js";
-import { Particles } from "./particles.js";
-import { Animations } from "./animations.js";
-import { UI } from "./ui.js";
-import { GameState } from "./gameState.js";
 
-export class Game {
-    constructor() {
-        this.canvas = document.getElementById("gameCanvas");
-        this.ctx = this.canvas.getContext("2d");
+(() => {
+  "use strict";
 
-        this.player = new Player();
-        this.controls = new Controls();
-        this.bellows = new Bellows();
-        this.pendulum = new Pendulum();
-        this.levels = new Levels();
-        this.obstacles = new Obstacles();
-        this.collision = new Collision();
-        this.scoring = new Scoring();
-        this.timer = new Timer(120);
-        this.particles = new Particles();
-        this.animations = new Animations();
-        this.ui = new UI();
-        this.state = new GameState();
+  // SAFE HTML ELEMENT ACCESS
+  const $ = (id) => document.getElementById(id);
 
-        this.running = false;
-        this.animationId = null;
-        this.lastTime = 0;
+  const canvas = $("gameCanvas");
+
+  if (!canvas) {
+    console.error("Game canvas not found!");
+    return;
+  }
+
+  const ctx = canvas.getContext("2d");
+
+  if (!ctx) {
+    console.error("Canvas context could not be created!");
+    return;
+  }
+
+  // REQUIRED ELEMENT CHECK
+  const requiredIds = [
+    "overlay",
+    "overlayTitle",
+    "overlayText",
+    "startBtn",
+    "levelLabel",
+    "timeText",
+    "heat1",
+    "heat2",
+    "heatText1",
+    "heatText2",
+    "chimeText",
+    "statusLine"
+  ];
+
+  const missingIds = requiredIds.filter(id => !$(id));
+
+  if (missingIds.length > 0) {
+    console.error("Missing HTML elements:", missingIds);
+    return;
+  }
+
+  const W = canvas.width;
+  const H = canvas.height;
+
+  const ui = {
+    overlay: $("overlay"),
+    title: $("overlayTitle"),
+    text: $("overlayText"),
+    start: $("startBtn"),
+    level: $("levelLabel"),
+    time: $("timeText"),
+    heat1: $("heat1"),
+    heat2: $("heat2"),
+    heatText1: $("heatText1"),
+    heatText2: $("heatText2"),
+    chimes: $("chimeText"),
+    status: $("statusLine")
+  };
+
+  // GAME LEVELS
+  const levels = [
+    {
+      name: "LEVEL 1 · APPRENTICE",
+      duration: 90,
+      startHeat: 62,
+      drain: 5.0,
+      target: 75,
+      weights: false,
+      description:
+        "A calm two-hearth workshop. Learn the rhythm and keep both fires burning."
+    },
+    {
+      name: "LEVEL 2 · CLOCKWORK FINALE",
+      duration: 105,
+      startHeat: 68,
+      drain: 6.2,
+      target: 85,
+      weights: true,
+      description:
+        "The cuckoo weights are moving! Time your pumps and switch room friction to let them pass."
+    }
+  ];
+
+  // GAME VARIABLES
+  let levelIndex = 0;
+  let state = "menu";
+
+  let heat = [62, 62];
+  let timeLeft = 90;
+  let chimes = 0;
+
+  let friction = "high";
+  let pumpPulse = 0;
+  let pendulum = 0;
+
+  let weights = [];
+  let sparks = [];
+
+  let lastTime = 0;
+  let elapsed = 0;
+  let audioCtx = null;
+
+  let pumpCooldown = 0;
+  let switchCooldown = 0;
+
+  // START LEVEL
+  function beginLevel(index) {
+    levelIndex = index;
+
+    const cfg = levels[index];
+
+    heat = [cfg.startHeat, cfg.startHeat];
+    timeLeft = cfg.duration;
+    chimes = 0;
+
+    friction = "high";
+
+    pumpPulse = 0;
+    pendulum = 0;
+    elapsed = 0;
+
+    pumpCooldown = 0;
+    switchCooldown = 0;
+
+    sparks = [];
+
+    weights = cfg.weights
+      ? [
+          { x: 710, y: 190, r: 22, vx: -92, phase: 0 },
+          { x: 900, y: 340, r: 19, vx: -120, phase: 2 }
+        ]
+      : [];
+
+    state = "playing";
+
+    ui.level.textContent = cfg.name;
+
+    ui.overlay.classList.add("hidden");
+
+    ui.status.textContent =
+      "Pump both hearths and keep the heat above " +
+      cfg.target +
+      "% to complete the level.";
+
+    updateHUD();
+  }
+
+  // SHOW GAME OVERLAY
+  function showOverlay(title, message, buttonText) {
+    ui.title.textContent = title;
+    ui.text.textContent = message;
+    ui.start.textContent = buttonText;
+
+    ui.overlay.classList.remove("hidden");
+  }
+
+  // SOUND EFFECT
+  function tone(freq = 420, duration = 0.07, type = "sine") {
+    try {
+      audioCtx =
+        audioCtx ||
+        new (window.AudioContext || window.webkitAudioContext)();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = type;
+      osc.frequency.value = freq;
+
+      gain.gain.setValueAtTime(0.055, audioCtx.currentTime);
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioCtx.currentTime + duration
+      );
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+
+    } catch (error) {
+      console.warn("Audio unavailable:", error);
+    }
+  }
+
+  // PUMP BELLOWS
+  function pump() {
+    if (state !== "playing" || pumpCooldown > 0) {
+      return;
     }
 
-    start() {
-        this.canvas.width = 900;
-        this.canvas.height = 500;
+    pumpCooldown = 0.22;
+    pumpPulse = 1;
 
-        this.running = true;
-        this.state.start();
-        this.timer.start();
+    chimes++;
 
-        this.loop(0);
+    const boost = friction === "high" ? 13 : 9;
+
+    heat[0] = Math.min(100, heat[0] + boost);
+    heat[1] = Math.min(100, heat[1] + boost);
+
+    for (let i = 0; i < 9; i++) {
+      sparks.push({
+        x: 480 + (Math.random() - 0.5) * 90,
+        y: 365,
+        r: 2 + Math.random() * 3,
+        life: 0.5
+      });
     }
 
-    loop(time) {
-        if (!this.running) return;
+    tone(520 + Math.random() * 100, 0.09, "triangle");
 
-        const delta = Math.min((time - this.lastTime) / 1000, 0.05);
-        this.lastTime = time;
+    ui.status.textContent =
+      friction === "high"
+        ? "Strong compression! The bellows feed both linked hearths."
+        : "Soft compression in zero-friction mode — keep the rhythm!";
 
-        this.update(delta);
-        this.draw();
+    updateHUD();
+  }
 
-        this.animationId = requestAnimationFrame(
-            (nextTime) => this.loop(nextTime)
+  // CHANGE ROOM FRICTION
+  function toggleFriction() {
+    if (state !== "playing" || switchCooldown > 0) {
+      return;
+    }
+
+    friction = friction === "high" ? "zero" : "high";
+
+    switchCooldown = 0.25;
+
+    tone(friction === "high" ? 260 : 180, 0.12, "sine");
+
+    ui.status.textContent =
+      friction === "high"
+        ? "HIGH FRICTION: the bellows grip firmly."
+        : "ZERO FRICTION: the room is slick — cuckoo weights slide faster!";
+  }
+
+  // UPDATE SCORE AND HEAT
+  function updateHUD() {
+    ui.heat1.style.width = heat[0] + "%";
+    ui.heat2.style.width = heat[1] + "%";
+
+    ui.heatText1.textContent = Math.round(heat[0]) + "%";
+    ui.heatText2.textContent = Math.round(heat[1]) + "%";
+
+    ui.time.textContent = Math.max(0, Math.ceil(timeLeft));
+
+    ui.chimes.textContent = chimes;
+  }
+
+  // GAME UPDATE
+  function update(dt) {
+    if (state !== "playing") {
+      return;
+    }
+
+    const cfg = levels[levelIndex];
+
+    elapsed += dt;
+    timeLeft -= dt;
+
+    pendulum += dt * (friction === "high" ? 2.2 : 4.2);
+
+    pumpCooldown = Math.max(0, pumpCooldown - dt);
+    switchCooldown = Math.max(0, switchCooldown - dt);
+
+    pumpPulse = Math.max(0, pumpPulse - dt * 3.8);
+
+    const drain = cfg.drain * dt;
+
+    heat[0] = Math.max(0, heat[0] - drain);
+    heat[1] = Math.max(0, heat[1] - drain);
+
+    // MOVE CUCKOO WEIGHTS
+    weights.forEach(w => {
+      const speed =
+        Math.abs(w.vx) * (friction === "zero" ? 1.7 : 0.72);
+
+      w.x -= speed * dt;
+
+      w.y =
+        190 +
+        Math.sin(elapsed * 2 + w.phase) * 75 +
+        (w.phase > 1 ? 105 : 0);
+
+      if (w.x < 275) {
+        w.x = 940;
+        w.phase += 1.7;
+      }
+    });
+
+    // SPARK ANIMATION
+    sparks = sparks.filter(s => {
+      s.life -= dt;
+      s.y -= 35 * dt;
+
+      return s.life > 0;
+    });
+
+    // CHECK HEARTH FAILURE
+    if (heat.some(v => v <= 0)) {
+      state = "lost";
+
+      showOverlay(
+        "The Hearths Went Cold",
+        "One of the linked forge fires cooled completely. Restart and pump before the heat runs out.",
+        "RETRY LEVEL"
+      );
+
+      tone(110, 0.35, "sawtooth");
+
+      return;
+    }
+
+    // CHECK LEVEL COMPLETION
+    if (timeLeft <= 0) {
+      if (heat.every(v => v >= cfg.target)) {
+
+        state = "won";
+
+        if (levelIndex === 0) {
+          showOverlay(
+            "Level 1 Complete!",
+            "Both hearths stayed above the target. The clockmaker's finale is ready!",
+            "START LEVEL 2"
+          );
+        } else {
+          showOverlay(
+            "Workshop Mastered!",
+            "You kept both hearths blazing while the cuckoo weights crossed the attic. Excellent work!",
+            "PLAY AGAIN"
+          );
+        }
+
+        tone(780, 0.25, "triangle");
+
+      } else {
+
+        state = "lost";
+
+        showOverlay(
+          "Time Ran Out",
+          "The forge needs " +
+            cfg.target +
+            "% heat in both hearths. Pump more often and try again.",
+          "RETRY LEVEL"
         );
+
+        tone(110, 0.35, "sawtooth");
+      }
     }
 
-    update(delta) {
-        if (this.state.status !== "playing") return;
+    updateHUD();
+  }
 
-        this.player.update(delta, this.controls);
-        this.bellows.update(delta, this.controls);
-        this.pendulum.update(delta);
-        this.obstacles.update(delta);
-        this.particles.update(delta);
-        this.timer.update(delta);
+  // DRAW ROUNDED RECTANGLE
+  function roundedRect(x, y, w, h, r, fill, stroke) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
 
-        this.collision.check(this.player, this.obstacles);
-
-        if (this.controls.compress) {
-            this.scoring.add(1);
-        }
-
-        if (this.timer.time <= 0) {
-            this.state.lose();
-        }
-
-        if (this.player.x >= 820) {
-            this.state.win();
-        }
-
-        this.ui.update({
-            score: this.scoring.score,
-            time: this.timer.time,
-            level: this.levels.currentLevel,
-            pressure: this.bellows.pressure
-        });
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
     }
 
-    draw() {
-        const ctx = this.ctx;
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  }
 
-        ctx.clearRect(0, 0, 900, 500);
+  // DRAW BACKGROUND
+  function drawBackground() {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
 
-        this.drawBackground();
+    g.addColorStop(0, "#30243a");
+    g.addColorStop(0.6, "#4b3040");
+    g.addColorStop(1, "#241c2a");
 
-        this.bellows.draw(ctx);
-        this.pendulum.draw(ctx);
-        this.obstacles.draw(ctx);
-        this.player.draw(ctx);
-        this.particles.draw(ctx);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
 
-        this.animations.draw(ctx);
-        this.ui.drawState(ctx, this.state);
+    // TIMBER BEAMS
+    ctx.fillStyle = "#211a2a";
 
-        if (this.state.status !== "playing") {
-            this.running = false;
-        }
+    ctx.fillRect(0, 0, W, 42);
+    ctx.fillRect(0, 0, 30, H);
+    ctx.fillRect(W - 30, 0, 30, H);
+
+    ctx.strokeStyle = "#805a58";
+    ctx.lineWidth = 5;
+
+    for (let x = 80; x < W; x += 160) {
+      ctx.beginPath();
+      ctx.moveTo(x, 42);
+      ctx.lineTo(x + 25, H);
+      ctx.stroke();
     }
 
-    drawBackground() {
-        const ctx = this.ctx;
+    ctx.strokeStyle = "#b17b55";
+    ctx.lineWidth = 2;
 
-        ctx.fillStyle = "#241b19";
-        ctx.fillRect(0, 0, 900, 500);
+    ctx.strokeRect(42, 55, W - 84, H - 90);
 
-        ctx.fillStyle = "#70452d";
-        ctx.fillRect(0, 420, 900, 80);
+    // ATTIC RAFTERS
+    ctx.strokeStyle = "#684451";
+    ctx.lineWidth = 15;
 
-        ctx.fillStyle = "#c08b4e";
-        ctx.fillRect(0, 410, 900, 10);
+    ctx.beginPath();
+    ctx.moveTo(40, 110);
+    ctx.lineTo(480, 38);
+    ctx.lineTo(920, 110);
+    ctx.stroke();
 
-        ctx.fillStyle = "#402c24";
+    ctx.fillStyle = "#d3a66d";
+    ctx.font = "12px monospace";
+    ctx.textAlign = "center";
 
-        for (let x = 50; x < 900; x += 180) {
-            ctx.fillRect(x, 80, 15, 330);
-        }
+    ctx.fillText("THE CLOCKMAKER'S ATTIC", 480, 80);
+
+    // FLOOR
+    ctx.fillStyle = "#302332";
+    ctx.fillRect(35, 430, 890, 75);
+
+    ctx.strokeStyle = "#745047";
+    ctx.lineWidth = 3;
+
+    ctx.beginPath();
+    ctx.moveTo(35, 430);
+    ctx.lineTo(925, 430);
+    ctx.stroke();
+
+    for (let x = 50; x < 920; x += 70) {
+      ctx.strokeStyle = "#4c3740";
+
+      ctx.beginPath();
+      ctx.moveTo(x, 435);
+      ctx.lineTo(x + 18, 500);
+      ctx.stroke();
     }
-}
+  }
+
+  // DRAW HEARTH
+  function drawHearth(x, label, value) {
+    roundedRect(
+      x - 70, 315, 140, 115, 12,
+      "#342632", "#a16b55"
+    );
+
+    roundedRect(
+      x - 53, 340, 106, 76, 8,
+      "#17131d", "#9b6d54"
+    );
+
+    const flameH = 20 + value * 0.55;
+
+    const grad = ctx.createLinearGradient(
+      0, 415, 0, 415 - flameH
+    );
+
+    grad.addColorStop(0, "#ff5d32");
+    grad.addColorStop(0.55, "#ffb43f");
+    grad.addColorStop(1, "#fff0a1");
+
+    ctx.fillStyle = grad;
+
+    ctx.beginPath();
+
+    ctx.moveTo(x - 36, 415);
+
+    ctx.quadraticCurveTo(
+      x - 50, 385 - flameH * 0.2,
+      x - 16, 415 - flameH
+    );
+
+    ctx.quadraticCurveTo(
+      x, 390 - flameH * 0.25,
+      x + 4, 415 - flameH * 0.85
+    );
+
+    ctx.quadraticCurveTo(
+      x + 48, 390,
+      x + 36, 415
+    );
+
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#f5d9aa";
+    ctx.font = "bold 12px monospace";
+    ctx.textAlign = "center";
+
+    ctx.fillText(label, x, 300);
+
+    ctx.fillStyle = "#e9bd79";
+    ctx.font = "11px monospace";
+
+    ctx.fillText(Math.round(value) + "% HEAT", x, 448);
+
+    ctx.fillStyle = "#70505a";
+    ctx.fillRect(x - 48, 420, 96, 8);
+  }
+
+  // DRAW BELLOWS
+  function drawBellows() {
+    const squash = pumpPulse * 18;
+
+    // SUPPORT FRAME
+    ctx.strokeStyle = "#d0a16a";
+    ctx.lineWidth = 8;
+
+    ctx.beginPath();
+
+    ctx.moveTo(480, 175);
+    ctx.lineTo(480, 350);
+
+    ctx.moveTo(425, 350);
+    ctx.lineTo(535, 350);
+
+    ctx.stroke();
+
+    // PENDULUM
+    const angle = Math.sin(pendulum) * 0.42;
+
+    ctx.save();
+
+    ctx.translate(480, 180);
+    ctx.rotate(angle);
+
+    ctx.strokeStyle = "#e0b777";
+    ctx.lineWidth = 7;
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, 115);
+    ctx.stroke();
+
+    ctx.fillStyle = "#d98e4c";
+
+    ctx.beginPath();
+    ctx.arc(0, 128, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#f6d29a";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.restore();
+
+    // BELLOWS BLADDER
+    ctx.fillStyle = "#9e5747";
+    ctx.strokeStyle = "#e3b37a";
+    ctx.lineWidth = 4;
+
+    ctx.beginPath();
+
+    ctx.moveTo(430, 255 + squash);
+
+    ctx.quadraticCurveTo(
+      480, 220 + squash,
+      530, 255 + squash
+    );
+
+    ctx.lineTo(518, 335);
+
+    ctx.quadraticCurveTo(
+      480, 352,
+      442, 335
+    );
+
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // BELLOWS FOLDS
+    ctx.strokeStyle = "#f2c98e";
+    ctx.lineWidth = 3;
+
+    for (let y = 270 + squash; y < 330; y += 15) {
+      ctx.beginPath();
+
+      ctx.moveTo(443, y);
+
+      ctx.quadraticCurveTo(
+        480, y + 12,
+        517, y
+      );
+
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = "#f2d6a8";
+    ctx.font = "bold 13px monospace";
+    ctx.textAlign = "center";
+
+    ctx.fillText("PUMP", 480, 390);
+
+    // AIR PIPES
+    ctx.strokeStyle = "#b77b57";
+    ctx.lineWidth = 13;
+
+    ctx.beginPath();
+
+    ctx.moveTo(430, 315);
+    ctx.lineTo(320, 315);
+    ctx.lineTo(320, 335);
+
+    ctx.moveTo(530, 315);
+    ctx.lineTo(640, 315);
+    ctx.lineTo(640, 335);
+
+    ctx.stroke();
+
+    ctx.strokeStyle = "#e6bd7c";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = "#f4d8a5";
+    ctx.font = "11px monospace";
+
+    ctx.fillText("LINKED AIR PIPES", 480, 290);
+  }
+
+  // DRAW CUCKOO WEIGHT
+  function drawWeight(w) {
+    ctx.save();
+
+    ctx.translate(w.x, w.y);
+
+    ctx.strokeStyle = "#d7ae74";
+    ctx.lineWidth = 4;
+
+    ctx.beginPath();
+    ctx.moveTo(0, -85);
+    ctx.lineTo(0, -22);
+    ctx.stroke();
+
+    ctx.fillStyle = "#d9a04e";
+    ctx.strokeStyle = "#ffe0a2";
+    ctx.lineWidth = 3;
+
+    ctx.beginPath();
+    ctx.arc(0, 0, w.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#69434b";
+    ctx.font = "bold 15px serif";
+    ctx.textAlign = "center";
+
+    ctx.fillText("C", 0, 5);
+
+    ctx.restore();
+  }
+
+  // DRAW COMPLETE GAME
+  function draw() {
+    drawBackground();
+
+    // FRICTION PANEL
+    roundedRect(
+      55, 105, 185, 58, 9,
+      "#2b2232", "#80606b"
+    );
+
+    ctx.fillStyle =
+      friction === "high" ? "#f0bb65" : "#79d9d0";
+
+    ctx.font = "bold 13px monospace";
+    ctx.textAlign = "left";
+
+    ctx.fillText(
+      "ROOM: " +
+      (friction === "high" ? "HIGH FRICTION" : "ZERO FRICTION"),
+      70,
+      129
+    );
+
+    ctx.fillStyle = "#c8b7c4";
+    ctx.font = "10px monospace";
+
+    ctx.fillText("SPACE TO SWITCH", 70, 147);
+
+    // HEARTHS
+    drawHearth(250, "LEFT HEARTH", heat[0]);
+    drawHearth(710, "RIGHT HEARTH", heat[1]);
+
+    // BELLOWS
+    drawBellows();
+
+    // WEIGHTS
+    weights.forEach(drawWeight);
+
+    // SPARKS
+    sparks.forEach(s => {
+      ctx.globalAlpha = Math.max(0, s.life * 2);
+
+      ctx.fillStyle = "#ffd36c";
+
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = 1;
+    });
+
+    // SAFETY LINE
+    ctx.strokeStyle = "#75d9cf88";
+    ctx.setLineDash([7, 7]);
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.moveTo(95, 470);
+    ctx.lineTo(865, 470);
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+
+    if (state === "playing") {
+      ctx.fillStyle = "#f1d7ac";
+      ctx.font = "11px monospace";
+      ctx.textAlign = "right";
+
+      ctx.fillText(
+        levelIndex === 0
+          ? "APPRENTICE WORKSHOP"
+          : "CUCKOO WEIGHTS ACTIVE",
+        900,
+        120
+      );
+
+      ctx.fillText(
+        "CHIME RHYTHM: " +
+        (pumpCooldown > 0 ? "RECHARGING" : "READY"),
+        900,
+        140
+      );
+    }
+  }
+
+  // MAIN GAME LOOP
+  function loop(timestamp) {
+    const dt = Math.min(
+      (timestamp - lastTime) / 1000 || 0,
+      0.04
+    );
+
+    lastTime = timestamp;
+
+    update(dt);
+    draw();
+
+    requestAnimationFrame(loop);
+  }
+
+  // START BUTTON
+  function startButton() {
+    if (state === "paused") {
+      state = "playing";
+
+      ui.overlay.classList.add("hidden");
+
+      ui.status.textContent =
+        "Back to work! Keep both hearths burning.";
+
+      return;
+    }
+
+    if (state === "won" && levelIndex === 0) {
+      beginLevel(1);
+    } else if (state === "won" && levelIndex === 1) {
+      beginLevel(0);
+    } else {
+      beginLevel(levelIndex);
+    }
+  }
+
+  // CONNECT BUTTON EVENTS
+  ui.start.addEventListener("click", startButton);
+
+  canvas.addEventListener("click", pump);
+
+  // KEYBOARD CONTROLS
+  window.addEventListener("keydown", (e) => {
+    if (["ArrowUp", " "].includes(e.key)) {
+      e.preventDefault();
+    }
+
+    if (e.repeat) {
+      return;
+    }
+
+    const key = e.key.toLowerCase();
+
+    if (key === "w" || e.key === "ArrowUp") {
+      pump();
+    }
+
+    if (e.key === " ") {
+      toggleFriction();
+    }
+
+    if (key === "r") {
+      beginLevel(levelIndex);
+    }
+
+    if (e.key === "Escape") {
+      if (state === "playing") {
+        state = "paused";
+
+        showOverlay(
+          "Paused",
+          "The workshop is waiting. Resume when you're ready.",
+          "RESUME"
+        );
+      } else if (state === "paused") {
+        state = "playing";
+        ui.overlay.classList.add("hidden");
+      }
+    }
+  });
+
+  // INITIALIZE GAME
+  ui.level.textContent = levels[0].name;
+
+  showOverlay(
+    "Wake the Hearths",
+    levels[0].description +
+      " Use W / ↑ or click to compress the bellows. Switch friction with SPACE.",
+    "START LEVEL 1"
+  );
+
+  requestAnimationFrame(loop);
+
+})();
